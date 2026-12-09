@@ -712,7 +712,7 @@ function init3D(){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
   var scene=new THREE.Scene();
   scene.background=new THREE.Color(0x0b1026);
-  scene.fog=new THREE.Fog(0x0b1026, 22, 55);
+  scene.fog=new THREE.Fog(0x0b1026, 30, 80);
   var camera=new THREE.PerspectiveCamera(62, (canvas.clientWidth||1000)/460, 0.1, 200);
   scene.add(new THREE.AmbientLight(0xffffff, 0.75));
   var sun=new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(10,18,8); scene.add(sun);
@@ -799,13 +799,14 @@ function init3D(){
     var fwd=(keys["w"]||keys["arrowup"]?1:0)-(keys["s"]||keys["arrowdown"]?1:0);
     var strafe=(keys["d"]||keys["arrowright"]?1:0)-(keys["a"]||keys["arrowleft"]?1:0);
     var sin=Math.sin(yaw), cos=Math.cos(yaw);
-    bot.position.x+=(-sin*fwd+cos*strafe)*speed;
-    bot.position.z+=(-cos*fwd-sin*strafe)*speed;
+    bot.position.x+=(sin*fwd-cos*strafe)*speed;
+    bot.position.z+=(cos*fwd+sin*strafe)*speed;
     bot.position.x=Math.max(-26,Math.min(26,bot.position.x));
     bot.position.z=Math.max(-17,Math.min(18,bot.position.z));
     bot.rotation.y=yaw;
     var camDist=9;
-    camera.position.set(bot.position.x+Math.sin(yaw)*camDist, 4.2+pitch*4, bot.position.z+Math.cos(yaw)*camDist);
+    // camera trails BEHIND the bot, looking past it at the kiosk arc (was: in front of the bot, looking away from the kiosks)
+    camera.position.set(bot.position.x-Math.sin(yaw)*camDist, 4.2+pitch*4, bot.position.z-Math.cos(yaw)*camDist);
     camera.lookAt(bot.position.x, 1.6, bot.position.z);
     // nearest kiosk glow
     var nearest=null, nd=1e9;
